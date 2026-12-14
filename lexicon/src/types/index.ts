@@ -25,6 +25,7 @@ export interface Definition {
   synonyms: string[];
   antonyms: string[];
   example?: string;
+  examples?: string[];
 }
 
 export interface License {
@@ -85,6 +86,11 @@ export interface VocabularyWord {
   category?: string;
   isFavorite: boolean;
   notes?: string;
+  nextReviewDate?: number;
+  interval?: number;
+  easeFactor?: number;
+  reviewCount?: number;
+  lapses?: number;
 }
 
 export interface VocabularyDefinition {

@@ -28,11 +28,11 @@ interface LexiconDB extends DBSchema {
   };
   settings: {
     key: string;
-    value: AppSettings;
+    value: AppSettings & { key: string };
   };
   progress: {
     key: string;
-    value: ProgressStats;
+    value: ProgressStats & { key: string };
   };
 }
 
@@ -53,6 +53,11 @@ export interface VocabularyWord {
   category?: string;
   isFavorite: boolean;
   notes?: string;
+  nextReviewDate?: number;
+  interval?: number;
+  easeFactor?: number;
+  reviewCount?: number;
+  lapses?: number;
 }
 
 export interface VocabularyDefinition {
@@ -139,6 +144,7 @@ export interface Definition {
   synonyms: string[];
   antonyms: string[];
   example?: string;
+  examples?: string[];
 }
 
 export interface LearningSession {

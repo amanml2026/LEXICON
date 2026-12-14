@@ -1,29 +1,27 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
-import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
 import { Dropdown, DropdownItem, DropdownSeparator } from "@/components/ui/Dropdown";
-import { Badge } from "@/components/ui/Badge";
-import { Separator } from "@/components/ui/Separator";
-import { Avatar } from "@/components/ui/Avatar";
+import { useVocabulary } from "@/hooks/useVocabulary";
 
 export function Header({ onMenuClick }: { onMenuClick: () => void }) {
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
+  const router = useRouter();
+  const { words, getDueWords } = useVocabulary();
   const [searchQuery, setSearchQuery] = useState("");
   const [showResults, setShowResults] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
+  const dueCount = getDueWords().length;
+
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    if (searchQuery.trim()) {
-      const params = new URLSearchParams(searchParams.toString());
-      params.set("q", searchQuery.trim());
-      window.location.href = `/dictionary?${params.toString()}`;
+    const trimmed = searchQuery.trim();
+    if (trimmed) {
+      setShowResults(false);
+      router.push(`/dictionary?q=${encodeURIComponent(trimmed)}`);
     }
   };
 
@@ -36,8 +34,8 @@ export function Header({ onMenuClick }: { onMenuClick: () => void }) {
 
   return (
     <header className="sticky top-0 z-30 h-16 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="flex h-full items-center justify-between px-4 gap-4">
-        <div className="flex items-center gap-4 flex-1 max-w-[400px]">
+      <div className="flex h-full items-center justify-between px-3 sm:px-4 gap-2 sm:gap-4">
+        <div className="flex items-center gap-2 sm:gap-4 flex-1 max-w-[440px]">
           <Button
             variant="ghost"
             size="icon"
@@ -68,12 +66,12 @@ export function Header({ onMenuClick }: { onMenuClick: () => void }) {
               value={searchQuery}
               onChange={(e) => {
                 setSearchQuery(e.target.value);
-                setShowResults(e.target.value.length > 0);
+                setShowResults(e.target.value.trim().length > 0);
               }}
-              onFocus={() => setShowResults(searchQuery.length > 0)}
-              onBlur={() => setTimeout(() => setShowResults(false), 200)}
+              onFocus={() => setShowResults(searchQuery.trim().length > 0)}
+              onBlur={() => setTimeout(() => setShowResults(false), 180)}
               onKeyDown={handleKeyDown}
-              placeholder="Search words..."
+              placeholder="Look up any English word..."
               className="h-10 w-full pl-10 pr-10 py-2 bg-muted border-0 rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:bg-background transition-smooth"
               aria-label="Search dictionary"
               autoComplete="off"
@@ -84,7 +82,10 @@ export function Header({ onMenuClick }: { onMenuClick: () => void }) {
                 variant="ghost"
                 size="icon"
                 className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8 text-muted-foreground hover:text-foreground"
-                onClick={() => setSearchQuery("")}
+                onClick={() => {
+                  setSearchQuery("");
+                  setShowResults(false);
+                }}
                 aria-label="Clear search"
               >
                 <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -92,77 +93,66 @@ export function Header({ onMenuClick }: { onMenuClick: () => void }) {
                 </svg>
               </Button>
             )}
-          </form>
 
-          {showResults && searchQuery.length >= 2 && (
-            <div className="absolute left-0 right-0 top-full mt-1 z-50 bg-popover border shadow-lg rounded-lg overflow-hidden animate-slide-down">
-              <div className="p-2">
-                <p className="px-3 py-2 text-sm text-muted-foreground">
-                  Press Enter to search for "<span className="font-medium text-foreground">{searchQuery}</span>"
-                </p>
+            {showResults && searchQuery.trim().length >= 1 && (
+              <div className="absolute left-0 right-0 top-full mt-1 z-50 bg-popover border shadow-lg rounded-lg overflow-hidden animate-slide-down">
+                <div className="p-2 space-y-1">
+                  <button
+                    type="submit"
+                    className="w-full text-left px-3 py-2 text-sm rounded-md hover:bg-accent flex items-center justify-between"
+                  >
+                    <span>
+                      Search dictionary for &ldquo;<span className="font-medium text-foreground">{searchQuery.trim()}</span>&rdquo;
+                    </span>
+                    <span className="text-xs text-muted-foreground">Enter</span>
+                  </button>
+                  <button
+                    type="button"
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      setShowResults(false);
+                      router.push(`/word-explorer?word=${encodeURIComponent(searchQuery.trim())}`);
+                    }}
+                    className="w-full text-left px-3 py-2 text-sm rounded-md hover:bg-accent text-muted-foreground hover:text-foreground"
+                  >
+                    Open in Word Explorer
+                  </button>
+                </div>
               </div>
-            </div>
-          )}
+            )}
+          </form>
         </div>
 
         <div className="flex items-center gap-2 ml-auto">
-          <Dropdown
-            trigger={
-              <Button variant="ghost" size="icon" className="relative" aria-label="Notifications">
-                <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-                  <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-                </svg>
-                <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-destructive text-[10px] font-medium text-destructive-foreground flex items-center justify-center">
-                  3
-                </span>
-              </Button>
-            }
-            align="end"
-          >
-            <DropdownItem>5 words due for review</DropdownItem>
-            <DropdownItem>New dictionary update available</DropdownItem>
-            <DropdownSeparator />
-            <DropdownItem className="text-center text-primary">
-              View all notifications
-            </DropdownItem>
-          </Dropdown>
+          {dueCount > 0 && (
+            <Button variant="outline" size="sm" asChild>
+              <Link href="/revision" className="gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-warning" />
+                <span>{dueCount} due</span>
+              </Link>
+            </Button>
+          )}
 
           <Dropdown
             trigger={
-              <Button variant="ghost" className="gap-2 px-3" aria-label="User menu">
-                <Avatar fallback="U" size="sm" />
-                <span className="hidden sm:block truncate max-w-[120px] font-medium">User</span>
-                <svg className="h-4 w-4 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M15 18l-6-6 6-6" />
+              <Button variant="ghost" size="icon" className="relative" aria-label="Workspace menu">
+                <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
                 </svg>
               </Button>
             }
             align="end"
           >
-            <DropdownItem>
-              <Avatar fallback="U" size="sm" />
-              <div className="flex flex-col ml-2">
-                <span className="font-medium">User</span>
-                <span className="text-xs text-muted-foreground">user@example.com</span>
-              </div>
-            </DropdownItem>
+            <div className="px-3 py-2 text-xs text-muted-foreground">
+              {words.length} saved {words.length === 1 ? "word" : "words"} · Local IndexedDB
+            </div>
             <DropdownSeparator />
-            <DropdownItem onClick={() => window.location.href = "/settings"}>
-              <svg className="h-4 w-4 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <circle cx="12" cy="12" r="3" />
-                <path d="M12 2v2M12 20v2M2 12h2M20 12h2" />
-              </svg>
-              Settings
-            </DropdownItem>
-            <DropdownItem>
-              <svg className="h-4 w-4 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                <polyline points="16 17 21 12 16 7" />
-                <line x1="21" x2="9" y1="12" y2="12" />
-              </svg>
-              Logout
-            </DropdownItem>
+            <DropdownItem onClick={() => router.push("/vocabulary")}>My Vocabulary</DropdownItem>
+            <DropdownItem onClick={() => router.push("/revision")}>Revision ({dueCount} due)</DropdownItem>
+            <DropdownItem onClick={() => router.push("/practice")}>Practice</DropdownItem>
+            <DropdownSeparator />
+            <DropdownItem onClick={() => router.push("/settings")}>Settings</DropdownItem>
           </Dropdown>
         </div>
       </div>

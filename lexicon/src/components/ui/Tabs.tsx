@@ -12,18 +12,22 @@ interface TabsContextValue {
 const TabsContext = createContext<TabsContextValue | null>(null);
 
 export interface TabsProps extends HTMLAttributes<HTMLDivElement> {
-  defaultValue: string;
+  defaultValue?: string;
+  value?: string;
   onValueChange?: (value: string) => void;
   orientation?: "horizontal" | "vertical";
 }
 
-export function Tabs({ defaultValue, onValueChange, orientation = "horizontal", children, className, ...props }: TabsProps) {
-  const [value, setValue] = useState(defaultValue);
+export function Tabs({ defaultValue = "", value: controlledValue, onValueChange, orientation = "horizontal", children, className, ...props }: TabsProps) {
+  const [internalValue, setInternalValue] = useState(defaultValue || controlledValue || "");
+  const value = controlledValue !== undefined ? controlledValue : internalValue;
 
   const contextValue: TabsContextValue = {
     value,
     onValueChange: (newValue: string) => {
-      setValue(newValue);
+      if (controlledValue === undefined) {
+        setInternalValue(newValue);
+      }
       onValueChange?.(newValue);
     },
     orientation,

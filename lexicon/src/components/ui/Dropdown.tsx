@@ -1,7 +1,9 @@
 "use client";
 
-import { HTMLAttributes, forwardRef, useState, useRef, useEffect, ReactElement, isValidElement, cloneElement, MouseEvent } from "react";
+import React, { HTMLAttributes, forwardRef, useState, useRef, useEffect, ReactElement, isValidElement, cloneElement, createContext, useContext } from "react";
 import { cn } from "@/lib/utils";
+
+const DropdownCloseContext = createContext<(() => void) | null>(null);
 
 export interface DropdownProps {
   children: React.ReactNode;
@@ -10,13 +12,13 @@ export interface DropdownProps {
   sideOffset?: number;
 }
 
-export function Dropdown({ children, trigger, align = "start", sideOffset = 4 }: DropdownProps) {
+export function Dropdown({ children, trigger, align = "start" }: DropdownProps) {
   const [open, setOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLElement>(null);
+  const triggerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
+    function handleClickOutside(event: globalThis.MouseEvent) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         if (triggerRef.current && !triggerRef.current.contains(event.target as Node)) {
           setOpen(false);
@@ -29,33 +31,35 @@ export function Dropdown({ children, trigger, align = "start", sideOffset = 4 }:
   }, []);
 
   const triggerElement = isValidElement(trigger) 
-    ? cloneElement(trigger as ReactElement<{ onClick?: (e: MouseEvent) => void }>, {
-        onClick: (e: MouseEvent) => {
+    ? cloneElement(trigger as ReactElement<{ onClick?: (e: React.MouseEvent) => void }>, {
+        onClick: (e: React.MouseEvent) => {
           e.stopPropagation();
-          setOpen(!open);
-          (trigger.props as any)?.onClick?.(e);
+          setOpen(prev => !prev);
+          (trigger.props as { onClick?: (e: React.MouseEvent) => void })?.onClick?.(e);
         }
       })
     : trigger;
 
   return (
-    <div className="relative inline-block" ref={dropdownRef}>
-      <div ref={triggerRef}>
-        {triggerElement}
-      </div>
-      
-      {open && (
-        <div
-          className={cn(
-            "fixed z-50 min-w-[160px] rounded-md border bg-popover text-popover-foreground shadow-lg",
-            "animate-scale-in",
-            align === "end" ? "right-0" : "left-0"
-          )}
-        >
-          <div className="py-1">{children}</div>
+    <DropdownCloseContext.Provider value={() => setOpen(false)}>
+      <div className="relative inline-block" ref={dropdownRef}>
+        <div ref={triggerRef}>
+          {triggerElement}
         </div>
-      )}
-    </div>
+        
+        {open && (
+          <div
+            className={cn(
+              "absolute top-full mt-1 z-50 min-w-[180px] rounded-md border bg-popover text-popover-foreground shadow-lg",
+              "animate-scale-in",
+              align === "end" ? "right-0" : align === "center" ? "left-1/2 -translate-x-1/2" : "left-0"
+            )}
+          >
+            <div className="py-1">{children}</div>
+          </div>
+        )}
+      </div>
+    </DropdownCloseContext.Provider>
   );
 }
 
@@ -66,11 +70,13 @@ export interface DropdownItemProps extends HTMLAttributes<HTMLButtonElement> {
 
 export const DropdownItem = forwardRef<HTMLButtonElement, DropdownItemProps>(
   ({ className, destructive, inset, onClick, children, ...props }, ref) => {
+    const close = useContext(DropdownCloseContext);
     return (
       <button
         ref={ref}
+        type="button"
         className={cn(
-          "flex w-full items-center px-3 py-1.5 text-sm",
+          "flex w-full items-center px-3 py-1.5 text-sm text-left",
           "hover:bg-accent hover:text-accent-foreground",
           "focus:outline-none focus:bg-accent focus:text-accent-foreground",
           "transition-colors",
@@ -80,6 +86,7 @@ export const DropdownItem = forwardRef<HTMLButtonElement, DropdownItemProps>(
         )}
         onClick={(e) => {
           onClick?.(e);
+          close?.();
         }}
         {...props}
       >

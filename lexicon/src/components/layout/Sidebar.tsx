@@ -1,19 +1,19 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
-import { Separator } from "@/components/ui/Separator";
 import { ScrollArea } from "@/components/ui/ScrollArea";
 import { Badge } from "@/components/ui/Badge";
+
+import { useVocabulary } from "@/hooks/useVocabulary";
 
 export interface NavItem {
   name: string;
   href: string;
   icon: React.ReactNode;
-  badge?: string | number;
+  badgeKey?: "vocab" | "due";
   badgeVariant?: "default" | "secondary" | "destructive" | "success" | "warning" | "info";
   disabled?: boolean;
 }
@@ -22,13 +22,11 @@ const navItems: NavItem[] = [
   { name: "Dashboard", href: "/dashboard", icon: <DashboardIcon /> },
   { name: "Dictionary", href: "/dictionary", icon: <DictionaryIcon /> },
   { name: "Word Explorer", href: "/word-explorer", icon: <ExplorerIcon /> },
-  { name: "Practice & Tests", href: "/practice", icon: <PracticeIcon />, badge: "3", badgeVariant: "info" },
+  { name: "Practice", href: "/practice", icon: <PracticeIcon /> },
   { name: "Pronunciation", href: "/pronunciation", icon: <PronunciationIcon /> },
-  { name: "Reading Mode", href: "/reading", icon: <ReadingIcon /> },
-  { name: "Writing Lab", href: "/writing", icon: <WritingIcon /> },
-  { name: "My Vocabulary", href: "/vocabulary", icon: <VocabularyIcon />, badge: "12", badgeVariant: "success" },
-  { name: "Revision", href: "/revision", icon: <RevisionIcon />, badge: "5", badgeVariant: "warning" },
-  { name: "Progress & Stats", href: "/progress", icon: <ProgressIcon /> },
+  { name: "My Vocabulary", href: "/vocabulary", icon: <VocabularyIcon />, badgeKey: "vocab", badgeVariant: "success" },
+  { name: "Revision", href: "/revision", icon: <RevisionIcon />, badgeKey: "due", badgeVariant: "warning" },
+  { name: "Progress", href: "/progress", icon: <ProgressIcon /> },
   { name: "Settings", href: "/settings", icon: <SettingsIcon /> },
 ];
 
@@ -149,15 +147,9 @@ interface SidebarProps {
 
 export function Sidebar({ isOpen, onClose, collapsed = false, onToggleCollapse }: SidebarProps) {
   const pathname = usePathname();
-  const [hovered, setHovered] = useState(false);
-
-  useEffect(() => {
-    if (!collapsed) {
-      setHovered(false);
-    }
-  }, [collapsed]);
-
-  const effectiveOpen = isOpen || hovered || collapsed;
+  const { words, getDueWords } = useVocabulary();
+  const dueCount = getDueWords().length;
+  const vocabCount = words.length;
 
   return (
     <>
@@ -171,14 +163,12 @@ export function Sidebar({ isOpen, onClose, collapsed = false, onToggleCollapse }
       
       <aside
         className={cn(
-          "fixed lg:static z-50 h-full border-r bg-card transition-all duration-300 ease-out",
-          "flex flex-col",
+          "fixed lg:sticky lg:top-0 z-50 h-screen border-r bg-card transition-all duration-300 ease-out",
+          "flex flex-col flex-shrink-0",
           collapsed ? "w-16" : "w-64",
           isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0",
-          "shadow-lg"
+          "shadow-sm"
         )}
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
         role="navigation"
         aria-label="Main navigation"
       >
@@ -216,6 +206,10 @@ export function Sidebar({ isOpen, onClose, collapsed = false, onToggleCollapse }
           <nav className="p-3 space-y-1" aria-label="Navigation">
             {navItems.map((item) => {
               const isActive = pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href));
+              const badgeValue =
+                item.badgeKey === "vocab" ? (vocabCount > 0 ? vocabCount : undefined)
+                : item.badgeKey === "due" ? (dueCount > 0 ? dueCount : undefined)
+                : undefined;
               
               return (
                 <Link
@@ -238,9 +232,9 @@ export function Sidebar({ isOpen, onClose, collapsed = false, onToggleCollapse }
                   {!collapsed && (
                     <>
                       <span className="truncate flex-1">{item.name}</span>
-                      {item.badge && (
+                      {badgeValue !== undefined && (
                         <Badge variant={item.badgeVariant || "default"} size="sm">
-                          {item.badge}
+                          {badgeValue}
                         </Badge>
                       )}
                     </>
@@ -253,19 +247,8 @@ export function Sidebar({ isOpen, onClose, collapsed = false, onToggleCollapse }
 
         {!collapsed && (
           <div className="p-4 border-t">
-            <div className="space-y-2">
-              <div className="px-3 py-2 text-xs text-muted-foreground uppercase tracking-wider">
-                Account
-              </div>
-              <Link
-                href="/settings"
-                className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-smooth"
-                onClick={onClose}
-              >
-                <SettingsIcon />
-                <span>Settings</span>
-              </Link>
-            </div>
+            <p className="text-xs font-medium text-muted-foreground">Lexicon Workspace</p>
+            <p className="text-xs text-muted-foreground/80 mt-0.5">Build Your Command of Language.</p>
           </div>
         )}
       </aside>

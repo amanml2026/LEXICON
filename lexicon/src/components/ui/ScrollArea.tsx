@@ -12,7 +12,7 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(
     const viewportRef = useRef<HTMLDivElement>(null);
     const scrollbarRef = useRef<HTMLDivElement>(null);
     const [showScrollbar, setShowScrollbar] = useState(false);
-    const hideTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
+    const hideTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
     const show = () => {
       setShowScrollbar(true);
