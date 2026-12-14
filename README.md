@@ -2,6 +2,8 @@
 
 **Build Your Command of Language.**
 
+**Live App:** [https://lexicon-sooty-three.vercel.app](https://lexicon-sooty-three.vercel.app)
+
 Lexicon is a personal English vocabulary and fluency learning workspace built with Next.js, TypeScript, Tailwind CSS, and browser-native IndexedDB storage. Instead of functioning as a generic lookup-only dictionary, it connects word discovery, pronunciation practice, contextual usage, active exercises, and SM-2 spaced repetition in a single local-first workspace—without requiring user accounts, paid subscriptions, or AI API keys.
 
 ---
@@ -10,7 +12,6 @@ Lexicon is a personal English vocabulary and fluency learning workspace built wi
 
 - [What Lexicon Solves](#what-lexicon-solves)
 - [Main Features](#main-features)
-- [Screenshots](#screenshots)
 - [Technology Stack](#technology-stack)
 - [Architecture & Project Structure](#architecture--project-structure)
 - [Getting Started](#getting-started)
@@ -20,7 +21,6 @@ Lexicon is a personal English vocabulary and fluency learning workspace built wi
 - [Deployment (Vercel)](#deployment-vercel)
 - [Known Limitations](#known-limitations)
 - [Contributing](#contributing)
-- [License](#license)
 
 ---
 
@@ -29,6 +29,7 @@ Lexicon is a personal English vocabulary and fluency learning workspace built wi
 Traditional dictionary websites help you check a definition once, then forget the word a few days later. Flashcard apps help you memorize isolated translations without real-world context or pronunciation nuances.
 
 Lexicon bridges that gap by turning every word lookup into a structured learning loop:
+
 1. **Discover** meanings, IPA, synonyms, antonyms, and examples.
 2. **Explore** plain-language explanations, collocations, and contextual usage.
 3. **Save** words into a persistent personal vocabulary library.
@@ -42,7 +43,7 @@ Lexicon bridges that gap by turning every word lookup into a structured learning
 - **Dictionary & Word Exploration**: Search English words for definitions grouped by part of speech, IPA transcriptions, synonyms, antonyms, collocations, and plain-language summaries.
 - **Contextual Examples**: Collects dictionary-sourced examples (Free Dictionary API + Wiktionary fallback) categorized into everyday conversation, professional communication, academic writing, research papers, and technical blogs. Clearly distinguishes dictionary-sourced quotations from app-generated illustrative patterns when no dictionary examples exist.
 - **American & British Pronunciation**: Plays dictionary audio URLs when available and automatically falls back to the browser's `SpeechSynthesis` API (`en-US` and `en-GB`), with transparent voice-availability detection and playback speed control (`0.75x` / `1.0x`) in the Pronunciation Studio.
-- **YouTube-Style Search Autocomplete & Spelling Suggestions**: Debounced live suggestions combining Datamuse prefix/near-match lookups with local fuzzy matching (Levenshtein + prefix scoring) over saved, recent, and cached words, complete with keyboard navigation (`ArrowUp`, `ArrowDown`, `Enter`, `Escape`).
+- **Live Search Autocomplete & Spelling Suggestions**: Debounced live suggestions combining Datamuse prefix/near-match lookups with local fuzzy matching (Levenshtein + prefix scoring) over saved, recent, and cached words, complete with keyboard navigation (`ArrowUp`, `ArrowDown`, `Enter`, `Escape`).
 - **Personal Vocabulary Library**: Search, filter (by mastery status, due status, or favorites), sort, mark words as learned, add custom words manually, and delete entries with confirmation.
 - **Five Practice Modes**:
   - Meaning Selection (Multiple Choice)
@@ -53,19 +54,6 @@ Lexicon bridges that gap by turning every word lookup into a structured learning
 - **SM-2 Spaced Repetition**: Review due words and rate recall as **Again**, **Hard**, **Good**, or **Easy** to update intervals, ease factors, mastery levels, and next review dates.
 - **Progress Tracking & Dashboard**: Tracks total vocabulary, learned vs. in-progress words, due revisions, retention rate, daily goal progress, streaks, and a 7-day review activity chart using real local data.
 - **Offline-First Mode**: Previously saved vocabulary and cached dictionary lookups remain accessible offline; an explicit **Offline-First Mode** toggle in Settings restricts dictionary searches to local storage.
-
----
-
-## Screenshots
-
-> **Note:** Add screenshots to `docs/screenshots/` and update the image paths below once captured.
-
-| Workspace View | Preview |
-| :--- | :--- |
-| **Dashboard** | `![Lexicon Dashboard](docs/screenshots/dashboard.png)` *(Placeholder)* |
-| **Dictionary & Autocomplete** | `![Lexicon Dictionary](docs/screenshots/dictionary.png)` *(Placeholder)* |
-| **Word Explorer** | `![Lexicon Word Explorer](docs/screenshots/word-explorer.png)` *(Placeholder)* |
-| **Practice & Spaced Repetition** | `![Lexicon Revision](docs/screenshots/revision.png)` *(Placeholder)* |
 
 ---
 
@@ -105,7 +93,7 @@ LEXICON/
         │   ├── progress/             # Retention, mastery breakdown, 7-day activity
         │   └── settings/             # Accent, daily goal, offline mode, data reset
         ├── components/
-        │   ├── dictionary/           # YouTube-style DictionarySearchInput
+        │   ├── dictionary/           # Debounced DictionarySearchInput with autocomplete
         │   ├── layout/               # Header, Sidebar, MainLayout
         │   └── ui/                   # Reusable UI primitives (Button, Card, Tabs, etc.)
         ├── features/
@@ -193,13 +181,15 @@ Lexicon does **not** use any paid dictionary APIs, paid TTS services, or LLM/AI 
 
 ## Deployment (Vercel)
 
-Because the Next.js project is located inside the `lexicon/` subdirectory, configure Vercel with:
+Live deployment: [https://lexicon-sooty-three.vercel.app](https://lexicon-sooty-three.vercel.app)
+
+Because the Next.js project is located inside the `lexicon/` subdirectory, Vercel is configured with:
 
 1. **Root Directory**: `lexicon`
 2. **Framework Preset**: Next.js
-3. **Build Command**: `npm run build` (default)
-4. **Install Command**: `npm install` (default)
-5. **Environment Variables**: None required.
+3. **Build Command**: `npm run build`
+4. **Install Command**: `npm install`
+5. **Environment Variables**: None required
 
 Or deploy via the Vercel CLI from the `lexicon/` directory:
 
@@ -215,22 +205,13 @@ npx vercel --prod
 - **Voice Availability Depends on OS/Browser**: `en-US` and `en-GB` speech synthesis depends on which voices are installed in the user's browser and operating system. Lexicon falls back to the default English voice and surfaces a notice if a specific regional voice is missing.
 - **External Dictionary Coverage**: Some less common words (e.g., *"ephemeral"*) have no example quotations in Free Dictionary API or Wiktionary. In those cases, Lexicon displays an explicit empty state alongside clearly labeled app-generated illustrative patterns.
 - **Single-Browser Storage**: Because data is stored in IndexedDB without cloud sync, saved vocabulary stays on the specific browser profile where it was created.
-- **Deferred Features**: Reading Mode, Writing Lab, and cloud sync are intentionally out of scope for this MVP.
 
 ---
 
 ## Contributing
-
-Contributions are welcome:
 
 1. Fork the repository.
 2. Create a feature branch (`git checkout -b feat/your-improvement`).
 3. Keep changes focused, preserve existing TypeScript types, and avoid adding paid/keyed API dependencies.
 4. Verify with `npx tsc --noEmit` and `npm run build` inside `lexicon/`.
 5. Open a Pull Request describing the change and how it was tested.
-
----
-
-## License
-
-No license file has been added to this repository yet. If you plan to distribute Lexicon as open-source software, adding an **MIT License** (`LICENSE` at the repository root) is recommended.
