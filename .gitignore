@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+lexicon/node_modules/
+
+# Build outputs
+lexicon/.next/
+lexicon/out/
+build/
+
+# Local environment & secrets
+.env
+.env.*
+*.pem
+
+# Vercel
+.vercel
+lexicon/.vercel
+
+# Logs & OS artifacts
+*.log
+.DS_Store
+Thumbs.db
